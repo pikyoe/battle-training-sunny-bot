@@ -498,11 +498,15 @@ globalThis.controller = {
     var py = best.c.y + vy * ft * FP;
     // Season 3 friendly fire: never shoot through a friendly hull.
     if (R.friendlyFire) {
+      var ux = u.x / FP, uy = u.y / FP;
+      var adx = px / FP - ux, ady = py / FP - uy;
+      var alen = Math.sqrt(adx * adx + ady * ady) || 1;
+      var ex = ux + (adx / alen) * range, ey = uy + (ady / alen) * range;
       for (var j = 0; j < alive.length; j++) {
         var f = alive[j];
         if (f.id === u.id) continue;
         if (f.kind === "drone") continue;
-        var sd = segDist(f.x / FP, f.y / FP, u.x / FP, u.y / FP, px / FP, py / FP);
+        var sd = segDist(f.x / FP, f.y / FP, ux, uy, ex, ey);
         if (sd < 1.5) return null;
       }
     }
